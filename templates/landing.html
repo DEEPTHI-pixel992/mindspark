@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ app_name }} — free AI study assistant for students{% endblock %}
+{% block ogtitle %}{{ app_name }} — free AI study assistant{% endblock %}
+{% block content %}
+  <section class="hero">
+    <h1>Study smarter with {{ app_name }}</h1>
+    <p>Ask doubts, generate quizzes, and export your notes — all free.</p>
+    <div class="hero-actions">
+      <a class="btn" href="{{ url_for('register') }}">Get started free</a>
+      <a class="btn btn-ghost" href="{{ url_for('login') }}">I already have an account</a>
+    </div>
+  </section>
+
+  <section class="landing-section">
+    <h2>What is {{ app_name }}?</h2>
+    <p class="landing-lead">
+      {{ app_name }} is a free AI study assistant built for students. Type any doubt — or attach a
+      photo of a problem or paste a link — and get a clear, step-by-step explanation in seconds.
+      Turn what you learn into a practice quiz, then export everything to PDF, Word or Excel so you
+      can revise offline. No fees, no clutter, just help when you need it.
+    </p>
+  </section>
+
+  <section class="feature-grid">
+    <article class="card feature-card">
+      <span class="feature-ico">💬</span>
+      <h3>Ask any doubt</h3>
+      <p class="muted">A patient AI tutor explains the reasoning, not just the answer. Send text, a photo of a question, or a study link.</p>
+    </article>
+    <article class="card feature-card">
+      <span class="feature-ico">🧠</span>
+      <h3>Practise with quizzes</h3>
+      <p class="muted">Generate multiple-choice quizzes on any topic, solve them, and see your marks, percentage and grade instantly.</p>
+    </article>
+    <article class="card feature-card">
+      <span class="feature-ico">📤</span>
+      <h3>Export &amp; revisit</h3>
+      <p class="muted">Download any chat or quiz as a PDF, Word or Excel file. Every session is saved in your history.</p>
+    </article>
+  </section>
+
+  <section class="landing-section">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Create a free account.</strong> It takes a few seconds — just a name, email and password.</li>
+      <li><strong>Ask your doubt.</strong> Type it, attach a photo, or paste a link to study from.</li>
+      <li><strong>Generate a quiz.</strong> Pick a topic and difficulty to test yourself.</li>
+      <li><strong>Export your notes.</strong> Save chats and results as PDF, Word or Excel and revise anytime.</li>
+    </ol>
+  </section>
+
+  <section class="landing-cta">
+    <h2>Ready to study smarter?</h2>
+    <p class="muted">Join {{ app_name }} — it's free.</p>
+    <a class="btn" href="{{ url_for('register') }}">Create your free account</a>
+  </section>
+{% endblock %}

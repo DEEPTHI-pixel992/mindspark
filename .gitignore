@@ -1,0 +1,19 @@
+# ---- secrets (never commit) ----
+.env
+
+# ---- python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ---- app data (local SQLite database + uploaded images) ----
+instance/
+uploads/
+
+# ---- PyCharm / editors ----
+.idea/
+
+# ---- OS clutter ----
+.DS_Store
+Thumbs.db

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+  <header class="dash-header">
+    <h1>Hi {{ current_user.name }} 👋</h1>
+    <p class="muted">Welcome back to {{ app_name }} — your free AI study buddy.</p>
+  </header>
+
+  <section class="dash-grid">
+    <a class="dash-card" href="{{ url_for('new_chat') }}">
+      <span class="dash-icon">💬</span>
+      <h3>Ask a Doubt</h3>
+      <p class="muted">Chat with an AI tutor that explains the reasoning step by step.</p>
+      <span class="dash-cta">Start chatting →</span>
+    </a>
+    <a class="dash-card" href="{{ url_for('quiz_list') }}">
+      <span class="dash-icon">🧠</span>
+      <h3>Generate a Quiz</h3>
+      <p class="muted">Create MCQs on any topic, solve them, and get your marks &amp; percentage instantly.</p>
+      <span class="dash-cta">Take a quiz →</span>
+    </a>
+    <a class="dash-card" href="{{ url_for('history') }}">
+      <span class="dash-icon">📤</span>
+      <h3>Export Notes</h3>
+      <p class="muted">Download your sessions as PDF, Word or Excel files.</p>
+      <span class="dash-cta">Export now →</span>
+    </a>
+    <a class="dash-card" href="{{ url_for('history') }}">
+      <span class="dash-icon">🕘</span>
+      <h3>History</h3>
+      <p class="muted">Reopen every chat and quiz you've created before.</p>
+      <span class="dash-cta">View history →</span>
+    </a>
+  </section>
+{% endblock %}

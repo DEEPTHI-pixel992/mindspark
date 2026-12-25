@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Result: {{ quiz.topic }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ quiz.topic }}</h1>
+  <p class="muted">{{ quiz.difficulty|capitalize }} quiz · review your answers below.</p>
+</div>
+
+<div class="score-card">
+  <div class="score-ring">{{ quiz.percent }}%</div>
+  <div class="score-info">
+    <p class="score-big">Marks: {{ quiz.score }} / {{ quiz.total }}</p>
+    <div class="score-chips">
+      <span class="chip">Percentage: {{ quiz.percent }}%</span>
+      <span class="chip">Grade: {{ quiz.grade }}</span>
+    </div>
+    <p class="muted">
+      {% if quiz.percent >= 80 %}Excellent — you've nailed this topic!
+      {% elif quiz.percent >= 50 %}Good effort. Review the ones you missed below.
+      {% else %}Keep practising — read the explanations and try again.{% endif %}
+    </p>
+  </div>
+</div>
+
+<div class="quiz-review">
+  {% for q in quiz.questions %}
+    <div class="quiz-q {{ 'is-correct' if q.is_correct else 'is-wrong' }}">
+      <div class="quiz-q-head">
+        <span class="quiz-num">Q{{ loop.index }}</span>
+        <p class="quiz-prompt">{{ q.prompt }}</p>
+      </div>
+      <div class="quiz-options">
+        {% for opt in q.options %}
+          {% set idx = loop.index0 %}
+          <div class="quiz-opt
+            {%- if idx == q.correct_index %} opt-correct
+            {%- elif idx == q.chosen_index %} opt-wrong{% endif %}">
+            <span class="quiz-opt-letter">{{ 'ABCD'[idx] }}</span>
+            <span>{{ opt }}</span>
+            {% if idx == q.correct_index %}
+              <span class="opt-tag">✓ correct</span>
+            {% elif idx == q.chosen_index %}
+              <span class="opt-tag">your answer</span>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      {% if q.explanation %}
+        <p class="quiz-exp"><strong>Why:</strong> {{ q.explanation }}</p>
+      {% endif %}
+      {% if not q.was_answered %}
+        <p class="quiz-exp muted">You did not answer this one.</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+
+<div class="quiz-actions">
+  <a class="btn" href="{{ url_for('quiz_list') }}">New quiz</a>
+  <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">Dashboard</a>
+</div>
+
+<div class="export-bar">
+  <span class="export-label">Export result</span>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('export_quiz', quiz_id=quiz.id, fmt='pdf') }}">PDF</a>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('export_quiz', quiz_id=quiz.id, fmt='docx') }}">Word</a>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('export_quiz', quiz_id=quiz.id, fmt='xlsx') }}">Excel</a>
+</div>
+{% endblock %}

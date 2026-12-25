@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Quizzes · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Quizzes</h1>
+  <p class="muted">Generate a quiz on any topic and test what you know.</p>
+</div>
+
+<form class="card quiz-gen" method="post" action="{{ url_for('quiz_list') }}">
+  <div class="field">
+    <label for="topic">Topic</label>
+    <input type="text" id="topic" name="topic"
+           placeholder="e.g. Photosynthesis, World War 2, Python loops" required>
+  </div>
+  <div class="quiz-gen-row">
+    <div class="field">
+      <label for="num_questions">Questions</label>
+      <select id="num_questions" name="num_questions">
+        <option value="5" selected>5</option>
+        <option value="10">10</option>
+        <option value="15">15</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="difficulty">Difficulty</label>
+      <select id="difficulty" name="difficulty">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+    </div>
+  </div>
+  <button class="btn" type="submit" id="genBtn">✨ Generate quiz</button>
+</form>
+
+{% if quizzes %}
+  <h2 class="section-title">Your quizzes</h2>
+  <div class="quiz-list">
+    {% for quiz in quizzes %}
+      <div class="quiz-row card">
+        <div class="quiz-row-main">
+          <h3>{{ quiz.topic }}</h3>
+          <p class="muted">
+            {{ quiz.difficulty|capitalize }} · {{ quiz.total }} questions ·
+            {% if quiz.is_done %}
+              score {{ quiz.score }}/{{ quiz.total }} ({{ quiz.percent }}%)
+            {% else %}
+              not finished
+            {% endif %}
+          </p>
+        </div>
+        <div class="quiz-row-actions">
+          {% if quiz.is_done %}
+            <a class="btn btn-ghost" href="{{ url_for('quiz_result', quiz_id=quiz.id) }}">View result</a>
+          {% else %}
+            <a class="btn" href="{{ url_for('take_quiz', quiz_id=quiz.id) }}">Start</a>
+          {% endif %}
+          <form method="post" action="{{ url_for('delete_quiz', quiz_id=quiz.id) }}"
+                onsubmit="return confirm('Delete this quiz?')">
+            <button class="btn btn-ghost" type="submit">Delete</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="muted empty-note">No quizzes yet — generate your first one above.</p>
+{% endif %}
+{% endblock %}

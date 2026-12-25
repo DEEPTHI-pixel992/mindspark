@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="error-page">
+  <div class="error-code">{{ code }}</div>
+  <h1>{{ message }}</h1>
+  <p class="muted">
+    {% if code == 404 %}
+      The page you're looking for doesn't exist or may have been moved.
+    {% else %}
+      Something broke on our end. Please try again in a moment.
+    {% endif %}
+  </p>
+  <div class="error-actions">
+    <a class="btn" href="{{ url_for('index') }}">Back home</a>
+    {% if current_user.is_authenticated %}
+      <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">Dashboard</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

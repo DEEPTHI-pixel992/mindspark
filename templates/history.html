@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}History · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Your history</h1>
+  <p class="muted">Every chat and quiz you've created — reopen or export anytime.</p>
+</div>
+
+<h2 class="section-title">💬 Chats ({{ chats|length }})</h2>
+{% if chats %}
+  <div class="history-list">
+    {% for chat in chats %}
+      <div class="history-row card">
+        <div class="history-main">
+          <h3>{{ chat.title or 'Untitled chat' }}</h3>
+          <p class="muted">
+            {{ chat.messages|length }} message{{ '' if chat.messages|length == 1 else 's' }} ·
+            {{ (chat.updated_at or chat.created_at).strftime('%d %b %Y, %H:%M') }}
+          </p>
+        </div>
+        <div class="history-actions">
+          <a class="btn btn-sm" href="{{ url_for('chat_view', chat_id=chat.id) }}">Open</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('export_chat', chat_id=chat.id, fmt='pdf') }}">PDF</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('export_chat', chat_id=chat.id, fmt='docx') }}">Word</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('export_chat', chat_id=chat.id, fmt='xlsx') }}">Excel</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="muted empty-note">No chats yet — <a href="{{ url_for('new_chat') }}">ask your first doubt</a>.</p>
+{% endif %}
+
+<h2 class="section-title">🧠 Quizzes ({{ quizzes|length }})</h2>
+{% if quizzes %}
+  <div class="history-list">
+    {% for quiz in quizzes %}
+      <div class="history-row card">
+        <div class="history-main">
+          <h3>{{ quiz.topic }}</h3>
+          <p class="muted">
+            {{ quiz.difficulty|capitalize }} · {{ quiz.total }} questions ·
+            {% if quiz.is_done %}
+              score {{ quiz.score }}/{{ quiz.total }} ({{ quiz.percent }}%, grade {{ quiz.grade }})
+            {% else %}
+              not finished
+            {% endif %} ·
+            {{ quiz.created_at.strftime('%d %b %Y, %H:%M') }}
+          </p>
+        </div>
+        <div class="history-actions">
+          {% if quiz.is_done %}
+            <a class="btn btn-sm" href="{{ url_for('quiz_result', quiz_id=quiz.id) }}">Result</a>
+          {% else %}
+            <a class="btn btn-sm" href="{{ url_for('take_quiz', quiz_id=quiz.id) }}">Start</a>
+          {% endif %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('export_quiz', quiz_id=quiz.id, fmt='pdf') }}">PDF</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('export_quiz', quiz_id=quiz.id, fmt='docx') }}">Word</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('export_quiz', quiz_id=quiz.id, fmt='xlsx') }}">Excel</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="muted empty-note">No quizzes yet — <a href="{{ url_for('quiz_list') }}">generate your first one</a>.</p>
+{% endif %}
+{% endblock %}

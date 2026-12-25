@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Quiz: {{ quiz.topic }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ quiz.topic }}</h1>
+  <p class="muted">{{ quiz.difficulty|capitalize }} · {{ quiz.total }} questions ·
+    pick one option per question, then submit.</p>
+</div>
+
+<form class="quiz-form" method="post" action="{{ url_for('submit_quiz', quiz_id=quiz.id) }}">
+  {% for q in quiz.questions %}
+    <div class="quiz-q">
+      <div class="quiz-q-head">
+        <span class="quiz-num">Q{{ loop.index }}</span>
+        <p class="quiz-prompt">{{ q.prompt }}</p>
+      </div>
+      <div class="quiz-options">
+        {% for opt in q.options %}
+          <label class="quiz-opt">
+            <input type="radio" name="q{{ q.id }}" value="{{ loop.index0 }}"
+                   {% if q.chosen_index == loop.index0 %}checked{% endif %}>
+            <span class="quiz-opt-letter">{{ 'ABCD'[loop.index0] }}</span>
+            <span>{{ opt }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+
+  <div class="quiz-actions">
+    <button class="btn" type="submit">Submit answers</button>
+    <a class="btn btn-ghost" href="{{ url_for('quiz_list') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

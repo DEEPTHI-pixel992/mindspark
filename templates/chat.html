@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ chat.title }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="chat-shell">
+  <div class="chat-header">
+    <div class="chat-title-wrap">
+      <a class="back-btn" href="{{ url_for('dashboard') }}" title="Back to dashboard">←</a>
+      <h1 id="chatTitle">{{ chat.title }}</h1>
+    </div>
+    {% if chat.messages %}
+      <div class="export-group">
+        <span class="export-label">Export</span>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('export_chat', chat_id=chat.id, fmt='pdf') }}">PDF</a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('export_chat', chat_id=chat.id, fmt='docx') }}">Word</a>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('export_chat', chat_id=chat.id, fmt='xlsx') }}">Excel</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="chat-scroll" id="chatScroll">
+    <div class="messages" id="messages">
+      {% if not chat.messages %}
+        <div class="chat-empty" id="chatEmpty">
+          <div class="chat-empty-ico">🎓</div>
+          <h2>Ask me anything</h2>
+          <p class="muted">Type a question, attach a photo of a problem, or paste a link to study from.</p>
+          <div class="sample-row">
+            <button class="sample-chip" data-fill="Explain photosynthesis for a 10th grader">
+              Explain photosynthesis</button>
+            <button class="sample-chip" data-fill="Solve: 2x + 5 = 17, show steps">
+              Solve a linear equation</button>
+            <button class="sample-chip" data-fill="Give me 3 tips to memorise the periodic table">
+              Memory tips</button>
+          </div>
+        </div>
+      {% endif %}
+
+      {% for msg in chat.messages %}
+        <div class="msg msg-{{ msg.role }}">
+          <div class="msg-avatar">{{ '🧑' if msg.role == 'user' else '🎓' }}</div>
+          <div class="msg-bubble">
+            {% if msg.image_path %}
+              <a href="{{ url_for('uploaded_file', filename=msg.image_path) }}" target="_blank">
+                <img class="msg-img" src="{{ url_for('uploaded_file', filename=msg.image_path) }}" alt="attachment">
+              </a>
+            {% endif %}
+            {% if msg.link_url %}
+              <a class="msg-link" href="{{ msg.link_url }}" target="_blank">{{ msg.link_url }}</a>
+            {% endif %}
+            {% if msg.content %}<div class="msg-text">{{ msg.content|fmt }}</div>{% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <form class="composer" id="composer" data-chat="{{ chat.id }}">
+    <div class="composer-attach" id="attachPreview" hidden>
+      <span id="attachName"></span>
+      <button type="button" class="attach-remove" id="attachRemove">×</button>
+    </div>
+    <div class="composer-row">
+      <label class="composer-icon" title="Attach a photo">
+        📷
+        <input type="file" id="imageInput" name="image" accept="image/*" hidden>
+      </label>
+      <input type="text" id="linkInput" name="link" class="composer-link"
+             placeholder="Paste a link (optional)" autocomplete="off">
+      <textarea id="textInput" name="text" class="composer-text" rows="1"
+                placeholder="Ask your doubt…"></textarea>
+      <button type="submit" class="btn composer-send" id="sendBtn">Send</button>
+    </div>
+    <div class="composer-hint">Shift + Enter for a new line. Attach a photo or paste a link anytime.</div>
+  </form>
+</div>
+{% endblock %}
