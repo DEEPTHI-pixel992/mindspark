@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card auth-card">
+    <h2>Enter your code</h2>
+    <p class="muted">Check your email for the 6-digit code, then choose a new password.</p>
+    <form method="post">
+      <label>Email
+        <input type="email" name="email" value="{{ email or '' }}" required>
+      </label>
+      <label>6-digit code
+        <input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+      </label>
+      <label>New password
+        <input type="password" name="password" minlength="6" required>
+      </label>
+      <button class="btn" type="submit">Change password</button>
+    </form>
+    <p class="muted">Didn't get a code? <a href="{{ url_for('forgot_password') }}">Send it again</a></p>
+  </div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card auth-card">
+    <h2>Forgot your password?</h2>
+    <p class="muted">Enter your account email and we'll send you a 6-digit code.</p>
+    <form method="post">
+      <label>Email
+        <input type="email" name="email" required>
+      </label>
+      <button class="btn" type="submit">Send code</button>
+    </form>
+    <p class="muted">Remembered it? <a href="{{ url_for('login') }}">Log in</a></p>
+  </div>
+{% endblock %}

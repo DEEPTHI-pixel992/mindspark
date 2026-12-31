@@ -6,20 +6,24 @@ Then open http://127.0.0.1:5000
 """
 import io
 import os
+import random
 import re
+import smtplib
 import uuid
+from datetime import datetime, timedelta
+from email.mime.text import MIMEText
 
 import markupsafe
 from flask import (
     Flask, render_template, request, redirect, url_for, flash, jsonify,
-    send_from_directory, send_file, abort, Response,
+    send_from_directory, send_file, abort, Response, session,
 )
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.utils import secure_filename
 
 from config import Config
 from extensions import db, login_manager
-from models import User, Chat, Message, Quiz, QuizQuestion
+from models import User, Chat, Message, Quiz, QuizQuestion, PasswordReset
 from ai import tutor_reply, generate_quiz, fetch_link_text, AIError
 from exporters import (
     chat_to_pdf, chat_to_docx, chat_to_xlsx,
@@ -133,6 +137,30 @@ def _own_quiz(quiz_id: int) -> Quiz:
     return quiz
 
 
+def _send_reset_code(to_email: str, code: str) -> None:
+    """Email a one-time password-reset code using the SMTP settings in .env."""
+    body = (
+        "Hi,\n\n"
+        "Your MindSpark password-reset code is:\n\n"
+        f"    {code}\n\n"
+        "Type it on the reset page to choose a new password. "
+        "The code expires in 15 minutes.\n\n"
+        "If you did not ask for this, you can safely ignore this email.\n\n"
+        "- MindSpark"
+    )
+    message = MIMEText(body)
+    message["Subject"] = "Your MindSpark password reset code"
+    message["From"] = f"MindSpark <{Config.MAIL_USERNAME}>"
+    message["To"] = to_email
+
+    with smtplib.SMTP(Config.MAIL_SERVER, Config.MAIL_PORT, timeout=20) as server:
+        if Config.MAIL_USE_TLS:
+            server.starttls()
+        # Gmail app passwords are shown in groups of 4; the spaces are not part of it.
+        server.login(Config.MAIL_USERNAME, Config.MAIL_PASSWORD.replace(" ", ""))
+        server.send_message(message)
+
+
 def register_routes(app: Flask) -> None:
 
     @app.context_processor
@@ -209,6 +237,66 @@ def register_routes(app: Flask) -> None:
     def logout():
         logout_user()
         return redirect(url_for("index"))
+
+    # ---------------------------------------------------------- password reset
+    @app.route("/forgot", methods=["GET", "POST"])
+    def forgot_password():
+        if current_user.is_authenticated:
+            return redirect(url_for("dashboard"))
+        if request.method == "POST":
+            email = (request.form.get("email") or "").strip().lower()
+            user = User.query.filter_by(email=email).first()
+            if not user:
+                flash("No account found with that email.", "error")
+            else:
+                code = f"{random.randint(0, 999999):06d}"
+                db.session.add(PasswordReset(
+                    user_id=user.id,
+                    code=code,
+                    expires_at=datetime.utcnow() + timedelta(minutes=15),
+                ))
+                db.session.commit()
+                try:
+                    _send_reset_code(user.email, code)
+                except Exception as exc:  # show the reason so setup issues are obvious
+                    flash(f"Could not send the email. ({exc})", "error")
+                else:
+                    session["reset_email"] = user.email
+                    flash("We emailed you a 6-digit code. It expires in 15 minutes.", "success")
+                    return redirect(url_for("reset_password"))
+        return render_template("forgot.html")
+
+    @app.route("/reset", methods=["GET", "POST"])
+    def reset_password():
+        if current_user.is_authenticated:
+            return redirect(url_for("dashboard"))
+        email = session.get("reset_email", "")
+        if request.method == "POST":
+            email = (request.form.get("email") or email).strip().lower()
+            code = (request.form.get("code") or "").strip()
+            password = request.form.get("password") or ""
+            user = User.query.filter_by(email=email).first()
+            reset = (
+                PasswordReset.query
+                .filter_by(user_id=user.id, code=code, used=False)
+                .order_by(PasswordReset.id.desc())
+                .first()
+                if user else None
+            )
+            if not user or not reset:
+                flash("That code is not correct.", "error")
+            elif reset.expires_at < datetime.utcnow():
+                flash("That code has expired. Please request a new one.", "error")
+            elif len(password) < 6:
+                flash("Password must be at least 6 characters.", "error")
+            else:
+                user.set_password(password)
+                reset.used = True
+                db.session.commit()
+                session.pop("reset_email", None)
+                flash("Your password was changed. Please log in.", "success")
+                return redirect(url_for("login"))
+        return render_template("reset.html", email=email)
 
     # ---------------------------------------------------------- dashboard
     @app.route("/dashboard")

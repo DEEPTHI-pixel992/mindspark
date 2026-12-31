@@ -32,6 +32,17 @@ class User(UserMixin, db.Model):
 def load_user(user_id: str):
     return db.session.get(User, int(user_id))
 
+class PasswordReset(db.Model):
+    """A one-time code emailed to a user so they can choose a new password."""
+
+    __tablename__ = "password_resets"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    code = db.Column(db.String(12), nullable=False)
+    expires_at = db.Column(db.DateTime, nullable=False)
+    used = db.Column(db.Boolean, default=False, nullable=False)
+
 class Chat(db.Model):
     """One 'Ask a Doubt' study session."""
 
